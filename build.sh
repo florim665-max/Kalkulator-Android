@@ -6,7 +6,8 @@ android="$sdk/platforms/android-34/android.jar"
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 mkdir "$out/classes"
-"$bt/aapt2" link -I "$android" --manifest AndroidManifest.xml -A assets -o "$out/app.apk"
+"$bt/aapt2" compile --dir res -o "$out/res.zip"
+"$bt/aapt2" link -I "$android" --manifest AndroidManifest.xml -A assets -o "$out/app.apk" "$out/res.zip"
 javac --release 8 -classpath "$android" -d "$out/classes" MainActivity.java
 "$bt/d8" --lib "$android" --min-api 24 --output "$out" "$out/classes/com/florim665/kalkulator/MainActivity.class"
 (cd "$out" && zip -q app.apk classes.dex)
