@@ -14,7 +14,8 @@ jobs:
       - name: Build and verify standalone APK
         run: |
           set -euo pipefail
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          export PATH="$JAVA_HOME_17_X64/bin:$PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
           mkdir -p "$RUNNER_TEMP/vellimi/assets"
           cp -r res MainActivity.java AndroidManifest.xml build.sh "$RUNNER_TEMP/vellimi/"
           cp Vellimi.html "$RUNNER_TEMP/vellimi/assets/Kalkulator.html"
@@ -28,3 +29,13 @@ jobs:
         with:
           name: Vellimi
           path: Vellimi.apk
+      - name: Publish first installable APK
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if ! git ls-files --error-unmatch Vellimi.apk >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -f Vellimi.apk
+            git commit -m "Add verified Vellimi.apk"
+            git push origin HEAD:main
+          fi
