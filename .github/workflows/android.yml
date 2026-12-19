@@ -1,0 +1,19 @@
+name: Android APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node test.cjs
+      - run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kalkulator-test
+          path: Kalkulator-test.apk
+      - run: |
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose Kalkulator.apk
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging Kalkulator.apk
