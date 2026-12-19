@@ -1,0 +1,30 @@
+name: Vellimi APK
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/vellimi.yml', 'Vellimi.html']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify standalone APK
+        run: |
+          set -euo pipefail
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          mkdir -p "$RUNNER_TEMP/vellimi/assets"
+          cp -r res MainActivity.java AndroidManifest.xml build.sh "$RUNNER_TEMP/vellimi/"
+          cp Vellimi.html "$RUNNER_TEMP/vellimi/assets/Kalkulator.html"
+          cd "$RUNNER_TEMP/vellimi"
+          sed -i 's/florim665.kalkulator/florim665.vellimi/g' MainActivity.java AndroidManifest.xml
+          sed -i 's/label="Kalkulator"/label="Vëllimi i ujit"/' AndroidManifest.xml
+          sed -i 's@com/florim665/kalkulator@com/florim665/vellimi@g' build.sh
+          bash build.sh
+          cp Kalkulator-test.apk "$GITHUB_WORKSPACE/Vellimi.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vellimi
+          path: Vellimi.apk
